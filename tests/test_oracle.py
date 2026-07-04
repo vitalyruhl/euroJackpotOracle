@@ -1,4 +1,5 @@
 import pandas as pd
+import re
 from typer.testing import CliRunner
 
 from eurojackpotoracle.cli import app
@@ -177,3 +178,32 @@ def test_suggest_one_plain_output_contains_required_tokens(monkeypatch) -> None:
     assert "EURO:" in output
     assert "SCORE:" in output
     assert "STRATEGY:" in output
+
+
+def test_suggest_one_ticket_output_format(monkeypatch) -> None:
+    runner = CliRunner()
+    monkeypatch.setattr("eurojackpotoracle.cli.load_draws_csv", lambda: _draws_df())
+
+    result = runner.invoke(
+        app,
+        [
+            "suggest-one",
+            "--strategy",
+            "hybrid_score",
+            "--candidates",
+            "100",
+            "--seed",
+            "123",
+            "--ticket",
+        ],
+    )
+
+    assert result.exit_code == 0
+    output = result.stdout
+    assert "EuroJackpot Main Numbers" in output
+    assert "Euro Numbers" in output
+    assert "Winning Score:" in output
+    assert "by strategy Hybrid Score" in output
+
+    assert re.search(r"\b\d{2} \| \d{2} \| \d{2} \| \d{2} \| \d{2}\b", output)
+    assert re.search(r"\b\d{2} \| \d{2}\b", output)

@@ -54,6 +54,22 @@ def _format_numbers_for_ticket(numbers: list[int]) -> str:
     return " ".join(f"{number:02d}" for number in numbers)
 
 
+def _format_numbers_for_block(numbers: list[int]) -> str:
+    return " | ".join(f"{number:02d}" for number in numbers)
+
+
+def _strategy_display_name(strategy: SingleTicketStrategyOption | str) -> str:
+    names = {
+        "all": "Best of All Strategies",
+        "hybrid_score": "Hybrid Score",
+        "frequency_weighted": "Frequency Weighted",
+        "inverse_frequency_weighted": "Inverse Frequency Weighted",
+        "recency_weighted": "Recency Weighted",
+        "uniform_random": "Uniform Random",
+    }
+    return names.get(strategy, strategy)
+
+
 def _render_best_suggestion(suggestion, draws_df, strategy_label: str) -> None:
     draw_min = str(draws_df["draw_date"].min())
     draw_max = str(draws_df["draw_date"].max())
@@ -61,13 +77,29 @@ def _render_best_suggestion(suggestion, draws_df, strategy_label: str) -> None:
     table = Table(title="Best EuroJackpot Test Ticket")
     table.add_column("Metric")
     table.add_column("Value")
-    table.add_row("Strategy", strategy_label)
+    table.add_row("Strategy", _strategy_display_name(strategy_label))
     table.add_row("Score", f"{suggestion.score:.2f}")
     table.add_row("Main", _format_numbers_for_ticket(suggestion.main_numbers))
     table.add_row("Euro", _format_numbers_for_ticket(suggestion.euro_numbers))
     table.add_row("Data", f"{len(draws_df)} draws, {draw_min} to {draw_max}")
     table.add_row("Note", "Heuristic test suggestion only. No prediction guarantee.")
     console.print(table)
+
+
+def _render_ticket_block(suggestion) -> None:
+    console.print("---------------------------------")
+    console.print("EuroJackpot Main Numbers")
+    console.print()
+    console.print(_format_numbers_for_block(suggestion.main_numbers))
+    console.print("---------------------------------")
+    console.print("Euro Numbers")
+    console.print()
+    console.print(_format_numbers_for_block(suggestion.euro_numbers))
+    console.print("---------------------------------")
+    console.print(
+        f"Winning Score: {suggestion.score:.2f} by strategy {_strategy_display_name(suggestion.strategy)}"
+    )
+    console.print("---------------------------------")
 
 
 @app.command()
@@ -145,6 +177,7 @@ def suggest_one(
     candidates: int = typer.Option(1000, "--candidates", min=1),
     seed: int = typer.Option(config.DEFAULT_RANDOM_SEED, "--seed"),
     plain: bool = typer.Option(False, "--plain", help="Print compact single-line output."),
+    ticket: bool = typer.Option(False, "--ticket", help="Print ticket-style block output."),
 ) -> None:
     """Generate one best-scoring heuristic ticket from many candidates."""
     draws_df = load_draws_csv()
@@ -157,6 +190,10 @@ def suggest_one(
             f"SCORE: {best.score:.2f}  "
             f"STRATEGY: {best.strategy}"
         )
+        return
+
+    if ticket:
+        _render_ticket_block(best)
         return
 
     _render_best_suggestion(best, draws_df, strategy_label=strategy)
