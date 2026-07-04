@@ -7,12 +7,11 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT_DIR / "data"
 RAW_DIR = DATA_DIR / "raw"
 PROCESSED_DIR = DATA_DIR / "processed"
-SAMPLES_DIR = DATA_DIR / "samples"
 REPORTS_DIR = ROOT_DIR / "reports"
 
 DRAWS_CSV_PATH = PROCESSED_DIR / "eurojackpot_draws.csv"
 DRAW_NUMBERS_LONG_PATH = PROCESSED_DIR / "draw_numbers_long.csv"
-DEFAULT_SAMPLE_CSV_PATH = SAMPLES_DIR / "eurojackpot_sample.csv"
+DEFAULT_REAL_DRAWS_CSV_PATH = RAW_DIR / "westlotto_eurojackpot_2022_current_import_ready.csv"
 
 EXPECTED_DRAW_COLUMNS = [
     "draw_id",

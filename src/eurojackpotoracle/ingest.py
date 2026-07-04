@@ -12,7 +12,6 @@ from eurojackpotoracle.data_sources import (
     CsvFileDataSource,
     DataSource,
     ExcelFileDataSource,
-    MockDataSource,
 )
 from eurojackpotoracle.models import DrawRecord
 from eurojackpotoracle.normalize import normalize_draws, to_long_format
@@ -233,8 +232,6 @@ def _prepare_file_import_rows(raw_df: pd.DataFrame) -> tuple[pd.DataFrame, dict[
 
 def _resolve_source(source: str, file_path: Path | None = None) -> DataSource:
     source_key = source.strip().lower()
-    if source_key == "mock":
-        return MockDataSource()
     if source_key == "csv":
         if file_path is None:
             raise ValueError(
@@ -249,7 +246,7 @@ def _resolve_source(source: str, file_path: Path | None = None) -> DataSource:
                 "python -m eurojackpotoracle ingest --source excel --file data/raw/eurojackpot.xlsx"
             )
         return ExcelFileDataSource(file_path)
-    raise ValueError(f"Unsupported source: {source}")
+    raise ValueError(f"Unsupported source: {source}. Supported: csv, excel")
 
 
 def ingest(source: str, file_path: Path | None = None) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, object]]:

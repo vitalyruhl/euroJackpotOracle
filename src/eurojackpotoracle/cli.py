@@ -102,24 +102,14 @@ def _render_ticket_block(suggestion) -> None:
     console.print("---------------------------------")
 
 
-@app.command()
-def mock() -> None:
-    """Run end-to-end demo ingestion from mock sample data."""
-    ensure_project_dirs()
-    draws_df, long_df, report = ingest("mock")
-    console.print(f"Mock ingest complete: {len(draws_df)} draws, {len(long_df)} long rows")
-    console.print(
-        f"Import report: rows_read={report['rows_read']}, valid_draws={report['valid_draws']}, "
-        f"discarded_rows={report['discarded_rows']}"
-    )
-    console.print(f"Written: {config.DRAWS_CSV_PATH}")
-    console.print(f"Written: {config.DRAW_NUMBERS_LONG_PATH}")
-
-
 @app.command("ingest")
 def ingest_cmd(
-    source: str = typer.Option("mock", "--source", help="Source type: mock, csv or excel"),
-    file: Path | None = typer.Option(None, "--file", help="Path for CSV source"),
+    source: str = typer.Option("csv", "--source", help="Source type: csv or excel"),
+    file: Path | None = typer.Option(
+        config.DEFAULT_REAL_DRAWS_CSV_PATH,
+        "--file",
+        help="Path for CSV/Excel source",
+    ),
 ) -> None:
     """Ingest draw data from selected source."""
     ensure_project_dirs()

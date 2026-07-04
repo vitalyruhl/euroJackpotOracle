@@ -68,8 +68,8 @@ For normal Python changes, run:
 
 - pytest
 - relevant CLI command regressions for touched area, for example:
-  - python -m eurojackpotoracle mock
   - python -m eurojackpotoracle ingest --source csv --file <path>
+  - python -m eurojackpotoracle ingest --source excel --file <path>
   - python -m eurojackpotoracle stats
   - python -m eurojackpotoracle backtest
   - python -m eurojackpotoracle suggest --count 10

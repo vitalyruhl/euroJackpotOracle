@@ -12,18 +12,15 @@ def isolated_paths(monkeypatch, tmp_path: Path) -> Path:
     data_dir = tmp_path / "data"
     raw_dir = data_dir / "raw"
     processed_dir = data_dir / "processed"
-    samples_dir = data_dir / "samples"
     reports_dir = tmp_path / "reports"
 
     raw_dir.mkdir(parents=True, exist_ok=True)
     processed_dir.mkdir(parents=True, exist_ok=True)
-    samples_dir.mkdir(parents=True, exist_ok=True)
     reports_dir.mkdir(parents=True, exist_ok=True)
 
     monkeypatch.setattr(config, "DATA_DIR", data_dir)
     monkeypatch.setattr(config, "RAW_DIR", raw_dir)
     monkeypatch.setattr(config, "PROCESSED_DIR", processed_dir)
-    monkeypatch.setattr(config, "SAMPLES_DIR", samples_dir)
     monkeypatch.setattr(config, "REPORTS_DIR", reports_dir)
     monkeypatch.setattr(config, "DRAWS_CSV_PATH", processed_dir / "eurojackpot_draws.csv")
     monkeypatch.setattr(config, "DRAW_NUMBERS_LONG_PATH", processed_dir / "draw_numbers_long.csv")

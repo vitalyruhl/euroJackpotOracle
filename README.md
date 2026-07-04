@@ -9,7 +9,7 @@ Lotteries are mathematically random or close to independent processes. All analy
 
 ## Goals
 
-- Collect historical draws (initially robust in mock and CSV modes)
+- Collect historical draws from CSV/Excel sources
 - Normalize and validate data
 - Generate statistical metrics and reports
 - Test heuristic/stochastic ticket suggestions
@@ -33,13 +33,16 @@ pip install -e .
 ## Quick Start
 
 ```powershell
-tools\run_mock.bat
+python -m eurojackpotoracle ingest --source csv --file data\raw\westlotto_eurojackpot_2022_current_import_ready.csv
+python -m eurojackpotoracle stats
+python -m eurojackpotoracle suggest --count 10
+python -m eurojackpotoracle backtest
 ```
 
 Or run directly via CLI:
 
 ```powershell
-python -m eurojackpotoracle mock
+python -m eurojackpotoracle ingest --source csv --file data\raw\westlotto_eurojackpot_2022_current_import_ready.csv
 python -m eurojackpotoracle stats
 python -m eurojackpotoracle suggest --count 10
 python -m eurojackpotoracle backtest
@@ -49,8 +52,8 @@ python -m eurojackpotoracle backtest
 
 ### Available Sources
 
-- `mock`: generates reproducible demo data
 - `csv`: reads an existing CSV file
+- `excel`: reads an existing Excel file
 
 ### Import Your Own CSV
 
@@ -79,17 +82,15 @@ python -m eurojackpotoracle stats
 python -m eurojackpotoracle backtest
 ```
 
-If no reliable, automatically retrievable, legally clean live source is configured, import intentionally stays in mock/CSV mode.
+If no reliable, automatically retrievable, legally clean live source is configured, import intentionally stays in CSV/Excel mode.
 The `data_sources.py` module is prepared for future, traceable sources (for example official lottery pages with robust parsers and source logging).
 
 ## Commands
 
-- `python -m eurojackpotoracle mock`
-  - generates demo data in `data/processed/eurojackpot_draws.csv` and `data/processed/draw_numbers_long.csv`
-- `python -m eurojackpotoracle ingest --source mock`
-  - equivalent to mock import
 - `python -m eurojackpotoracle ingest --source csv --file <pfad>`
   - imports CSV into the normalization/target schema
+- `python -m eurojackpotoracle ingest --source excel --file <pfad>`
+  - imports Excel into the normalization/target schema
 - `python -m eurojackpotoracle stats`
   - computes metrics and generates CSV reports
 - `python -m eurojackpotoracle suggest --count 10`

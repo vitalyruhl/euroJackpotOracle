@@ -24,5 +24,8 @@ Thumbs.db
 reports/*.csv
 data/raw/*
 !data/raw/.gitkeep
+!data/raw/westlotto_eurojackpot_2022_current_import_ready.csv
 data/processed/*
 !data/processed/.gitkeep
+!data/processed/eurojackpot_draws.csv
+!data/processed/draw_numbers_long.csv

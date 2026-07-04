@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pandas as pd
 
-from eurojackpotoracle import config
 from eurojackpotoracle.utils import compute_file_checksum, utc_now_iso
 
 
@@ -25,26 +24,6 @@ class DataSource:
 
     def fetch(self) -> tuple[pd.DataFrame, SourceMeta]:
         raise NotImplementedError
-
-
-class MockDataSource(DataSource):
-    source_name = "mock"
-
-    def __init__(self, sample_file: Path | None = None) -> None:
-        self.sample_file = sample_file or config.DEFAULT_SAMPLE_CSV_PATH
-
-    def fetch(self) -> tuple[pd.DataFrame, SourceMeta]:
-        if not self.sample_file.exists():
-            raise FileNotFoundError(f"Mock sample file not found: {self.sample_file}")
-        df = pd.read_csv(self.sample_file)
-        meta = SourceMeta(
-            source_name=self.source_name,
-            source_url="local://sample",
-            source_file=str(self.sample_file),
-            source_checksum=compute_file_checksum(self.sample_file),
-            scraped_at_utc=utc_now_iso(),
-        )
-        return df, meta
 
 
 class CsvFileDataSource(DataSource):
@@ -106,5 +85,5 @@ class HttpArchiveDataSource(DataSource):
     def fetch(self) -> tuple[pd.DataFrame, SourceMeta]:
         raise NotImplementedError(
             "Automated remote ingestion is intentionally not enabled by default. "
-            "Use mock/csv or implement a site-specific parser with legal checks."
+            "Use csv/excel or implement a site-specific parser with legal checks."
         )

@@ -15,7 +15,6 @@ def ensure_project_dirs() -> None:
         config.DATA_DIR,
         config.RAW_DIR,
         config.PROCESSED_DIR,
-        config.SAMPLES_DIR,
         config.REPORTS_DIR,
     ]:
         path.mkdir(parents=True, exist_ok=True)
@@ -45,6 +44,8 @@ def load_draws_csv(file_path: Path | None = None) -> pd.DataFrame:
     target = file_path or config.DRAWS_CSV_PATH
     if not target.exists():
         raise FileNotFoundError(
-            f"Draw file not found: {target}. Run 'python -m eurojackpotoracle mock' first."
+            "Draw file not found: "
+            f"{target}. Run 'python -m eurojackpotoracle ingest --source csv --file "
+            "data/raw/westlotto_eurojackpot_2022_current_import_ready.csv' first."
         )
     return pd.read_csv(target)
