@@ -1,42 +1,42 @@
 # EuroJackpotOracle
 
-Ein Python-Lernprojekt fuer Datenanalyse, Statistik und softwaretechnisch saubere Verarbeitung historischer Eurojackpot-Ziehungen.
+A Python learning project for data analysis, statistics, and clean software-oriented processing of historical Eurojackpot draws.
 
-## Wichtiger Hinweis
+## Important Notice
 
-Dieses Projekt **macht keine Gewinnversprechen** und liefert **keine echte Vorhersagegarantie**.
-Lotterien sind mathematisch zufaellig bzw. nahe unabhaengig. Alle Auswertungen dienen nur Lern-, Analyse- und Experimentierzwecken.
+This project **does not promise winnings** and provides **no real prediction guarantee**.
+Lotteries are mathematically random or close to independent processes. All analyses are intended for learning, analysis, and experimentation only.
 
-## Ziele
+## Goals
 
-- Historische Ziehungen sammeln (zunaechst robust im Mock- und CSV-Modus)
-- Daten normalisieren und validieren
-- Statistische Kennzahlen und Reports erzeugen
-- Heuristische/stochastische Tippvorschlaege testen
-- Modulare, erweiterbare Python-Struktur mit Tests
+- Collect historical draws (initially robust in mock and CSV modes)
+- Normalize and validate data
+- Generate statistical metrics and reports
+- Test heuristic/stochastic ticket suggestions
+- Maintain a modular, extensible Python structure with tests
 
 ## Installation
 
-1. Virtuelle Umgebung anlegen:
+1. Create a virtual environment:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
 ```
 
-1. Paket installieren:
+1. Install the package:
 
 ```powershell
 pip install -e .
 ```
 
-## Schnellstart
+## Quick Start
 
 ```powershell
 tools\run_mock.bat
 ```
 
-Oder direkt per CLI:
+Or run directly via CLI:
 
 ```powershell
 python -m eurojackpotoracle mock
@@ -45,79 +45,81 @@ python -m eurojackpotoracle suggest --count 10
 python -m eurojackpotoracle backtest
 ```
 
-## Datenimport
+## Data Import
 
-### Verfuegbare Quellen
+### Available Sources
 
-- `mock`: generiert reproduzierbare Demo-Daten
-- `csv`: liest eine vorhandene CSV-Datei
+- `mock`: generates reproducible demo data
+- `csv`: reads an existing CSV file
 
-### Eigene CSV importieren
+### Import Your Own CSV
 
-Lege eine Datei ab, z. B. unter `data/raw/` oder `data/samples/`, und starte:
+Place a file, for example under `data/raw/` or `data/samples/`, and run:
 
 ```powershell
 python -m eurojackpotoracle ingest --source csv --file data\raw\meine_ziehungen.csv
 ```
 
-Optional (wenn `openpyxl` installiert ist):
+Optional (if `openpyxl` is installed):
 
 ```powershell
 python -m eurojackpotoracle ingest --source excel --file data\raw\meine_ziehungen.xlsx
 ```
 
-Das Zielschema ist in `docs/data-schema.md` dokumentiert.
+The target schema is documented in `docs/data-schema.md`.
 
-Hinweise:
+Notes:
 
-- Historische Dateien bitte manuell aus offiziellen/serioesen Archiven herunterladen und in `data/raw/` ablegen.
-- Unterschiedliche Fremdformate werden tolerant gemappt, aber es gibt keine Garantie, dass jedes Layout automatisch passt.
-- Nach erfolgreichem Import:
+- Download historical files manually from official/trusted archives and place them in `data/raw/`.
+- Different external formats are mapped tolerantly, but there is no guarantee that every layout is handled automatically.
+- After a successful import:
 
 ```powershell
 python -m eurojackpotoracle stats
 python -m eurojackpotoracle backtest
 ```
 
-Wenn keine verlaessliche, automatisiert abrufbare, rechtlich saubere Live-Quelle konfiguriert ist, bleibt der Import absichtlich bei Mock/CSV.
-Das Modul `data_sources.py` ist fuer spaetere, nachvollziehbare Quellen vorbereitet (z. B. offizielle Lotto-Seiten mit robustem Parser und Source-Logging).
+If no reliable, automatically retrievable, legally clean live source is configured, import intentionally stays in mock/CSV mode.
+The `data_sources.py` module is prepared for future, traceable sources (for example official lottery pages with robust parsers and source logging).
 
-## Befehle
+## Commands
 
 - `python -m eurojackpotoracle mock`
-  - erzeugt Demo-Daten in `data/processed/eurojackpot_draws.csv` und `data/processed/draw_numbers_long.csv`
+  - generates demo data in `data/processed/eurojackpot_draws.csv` and `data/processed/draw_numbers_long.csv`
 - `python -m eurojackpotoracle ingest --source mock`
-  - identisch zum Mock-Import
+  - equivalent to mock import
 - `python -m eurojackpotoracle ingest --source csv --file <pfad>`
-  - importiert CSV in das Normalisierungs-/Zielschema
+  - imports CSV into the normalization/target schema
 - `python -m eurojackpotoracle stats`
-  - berechnet Kennzahlen und erzeugt CSV-Reports
+  - computes metrics and generates CSV reports
 - `python -m eurojackpotoracle suggest --count 10`
-  - erzeugt 10 gueltige Tippvorschlaege (mehrere Strategien, Rich-Tabellen)
+  - generates 10 valid ticket suggestions (multiple strategies, Rich tables)
 - `python -m eurojackpotoracle suggest-one --strategy hybrid_score --candidates 1000`
-  - erzeugt genau einen Tipp mit dem hoechsten Score aus vielen Kandidaten
+  - generates exactly one ticket with the highest score from many candidates
+- `python -m eurojackpotoracle suggest-one --strategy hybrid_score --candidates 1000 --ticket`
+  - prints a readable ticket block format for manual entry
 - `python -m eurojackpotoracle backtest`
-  - einfacher Walk-Forward-Vergleich gegen historische Ziehungen
+  - simple walk-forward comparison against historical draws
 
-## Einzelnen Tipp erzeugen
+## Generate a Single Ticket
 
-Fuer schnelles Abtippen stehen Batch-Dateien pro Strategie bereit. Jede Datei erzeugt intern viele Kandidaten und gibt nur den besten Einzeltipp aus.
+For quick manual entry, strategy-specific batch files are provided. Each file generates many candidates internally and prints only the best single ticket.
 
-Beispiele:
+Examples:
 
 ```powershell
 tools\oracle_best_hybrid.bat
 tools\oracle_best_all.bat
 ```
 
-Hinweis:
+Notes:
 
-- Der ausgegebene Tipp ist ein heuristischer/statistischer Testvorschlag und keine Gewinnvorhersage.
-- Fuer sinnvollere Heuristik sollte vorher eine echte historische Datenbasis importiert sein.
+- The printed ticket is a heuristic/statistical test suggestion, not a winning prediction.
+- For more meaningful heuristics, import a real historical dataset first.
 
 ## Reports
 
-Bei `stats` entstehen unter `reports/` u. a.:
+Running `stats` creates, among others, the following files under `reports/`:
 
 - `frequency_main.csv`
 - `frequency_euro.csv`
@@ -133,23 +135,53 @@ Bei `stats` entstehen unter `reports/` u. a.:
 pytest
 ```
 
-Oder:
+Or:
 
 ```powershell
 tools\run_tests.bat
 ```
 
-## Annahmen
+## Assumptions
 
-- Eurojackpot-Regelwerk: 5 aus 50, 2 aus 12
-- `main_1..main_5` und `euro_1..euro_2` werden immer sortiert gespeichert
-- Ziehungsreihenfolge (`*_draw_order_*`) bleibt leer, falls unbekannt
-- Datumsformat immer ISO `YYYY-MM-DD`
-- Keine stillen Exceptions: Fehler werden mit klarer Meldung ausgegeben
+- Eurojackpot ruleset: 5 out of 50, 2 out of 12
+- `main_1..main_5` and `euro_1..euro_2` are always stored sorted
+- Draw order (`*_draw_order_*`) remains empty when unknown
+- Date format is always ISO `YYYY-MM-DD`
+- No silent exceptions: errors are reported with clear messages
 
-## Naechste Ausbaustufen
+## Next Expansion Steps
 
-- Robuster Live-Importer mit Quellversionierung und Parser-Tests
-- Erweiterter Backtest (mehr Metriken/Gewinnklassen)
-- Feature-Store fuer weitere ML-Experimente
-- Visualisierung (z. B. Streamlit oder Notebooks) als zusaetzliches Lernmodul
+- Robust live importer with source versioning and parser tests
+- Extended backtesting (more metrics/prize class views)
+- Feature store for further ML experiments
+- Visualization (for example Streamlit or notebooks) as an additional learning module
+
+<!-- markdownlint-disable MD033 -->
+
+<br>
+<br>
+
+## Donate
+
+<table align="center" width="100%" border="0" bgcolor:=#3f3f3f>
+<tr align="center">
+<td align="center">
+If you prefer a one-time donation:
+
+[![donate-Paypal](https://www.paypalobjects.com/en_US/i/btn/btn_donateCC_LG.gif)](https://paypal.me/FamilieRuhl)
+
+</td>
+
+<td align="center">
+Become a patron by clicking this button (**greatly appreciated!**):
+
+[![Become a patron](https://c5.patreon.com/external/logo/become_a_patron_button.png)](https://www.patreon.com/join/6555448/checkout?ru=undefined)
+
+</td>
+</tr>
+</table>
+
+<br>
+<br>
+
+<!-- markdownlint-enable MD033 -->

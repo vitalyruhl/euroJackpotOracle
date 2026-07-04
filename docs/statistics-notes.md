@@ -1,17 +1,17 @@
-# Statistik-Notizen
+# Statistics Notes
 
-## Hinweis zur Interpretation
+## Interpretation Note
 
-- Beobachtete Haeufigkeiten sind bei Zufallsprozessen normal schwankend.
-- Signifikanztests (z. B. Chi-Quadrat) pruefen nur Abweichung von einer Modellannahme.
-- Keine Kennzahl in diesem Projekt beweist Vorhersagefaehigkeit fuer kuenftige Ziehungen.
+- Observed frequencies naturally fluctuate in random processes.
+- Significance tests (for example chi-square) only test deviation from a model assumption.
+- No metric in this project proves predictive ability for future draws.
 
-## Enthaltene Kennzahlen
+## Included Metrics
 
-- Absolute/relative Haeufigkeiten
-- Erwartete Gleichverteilung
-- Abweichung, Mittelwert, Median, Standardabweichung, Z-Score
-- Chi-Quadrat-Test gegen Gleichverteilung
-- Zeitliche Sichten (Jahr, Monat, ISO-Woche, Wochentag)
-- Last-seen und Gap-Statistiken
-- Paarhaeufigkeiten und Summen-/Paritaetsmuster
+- Absolute/relative frequencies
+- Expected uniform distribution
+- Deviation, mean, median, standard deviation, z-score
+- Chi-square test against uniform distribution
+- Time-based views (year, month, ISO week, weekday)
+- Last-seen and gap statistics
+- Pair frequencies and sum/parity patterns

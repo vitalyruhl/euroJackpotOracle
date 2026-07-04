@@ -1,8 +1,8 @@
-# Daten-Schema
+# Data Schema
 
-## Haupttabelle: data/processed/eurojackpot_draws.csv
+## Main Table: data/processed/eurojackpot_draws.csv
 
-Spalten:
+Columns:
 
 - draw_id
 - draw_date (ISO: YYYY-MM-DD)
@@ -36,24 +36,24 @@ Spalten:
 - source_checksum
 - scraped_at_utc
 
-## Regeln
+## Rules
 
-- Hauptzahlen: genau 5, eindeutig, Bereich 1..50
-- Eurozahlen: genau 2, eindeutig, Bereich 1..12
-- main_1..main_5 und euro_1..euro_2 immer sortiert
-- draw_id eindeutig
-- draw_date eindeutig (Ausnahmen explizit dokumentieren)
-- draw_order-Felder nur befuellen, wenn bekannt
-- month_name und day_of_week sind bewusst englisch und locale-neutral (stabile Mappings)
-- weekday_num folgt Python-Konvention: Monday=0 bis Sunday=6
+- Main numbers: exactly 5, unique, range 1..50
+- Euro numbers: exactly 2, unique, range 1..12
+- main_1..main_5 and euro_1..euro_2 are always sorted
+- draw_id must be unique
+- draw_date must be unique (document exceptions explicitly)
+- Fill draw_order fields only when known
+- month_name and day_of_week are intentionally English and locale-neutral (stable mappings)
+- weekday_num follows Python convention: Monday=0 to Sunday=6
 
-## Long-Format: data/processed/draw_numbers_long.csv
+## Long Format: data/processed/draw_numbers_long.csv
 
-Spalten:
+Columns:
 
 - draw_id
 - draw_date
-- number_type (`main` oder `euro`)
+- number_type (`main` or `euro`)
 - number
 - position_sorted
 - position_draw_order
