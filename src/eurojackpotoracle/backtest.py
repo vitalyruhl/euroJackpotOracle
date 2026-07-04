@@ -12,6 +12,7 @@ from eurojackpotoracle.oracle import generate_suggestions
 class BacktestResult:
     strategy: str
     rounds: int
+    suggestions_evaluated: int
     avg_main_hits: float
     avg_euro_hits: float
 
@@ -66,12 +67,26 @@ def walk_forward_backtest(
     detail = pd.DataFrame(rows)
     if detail.empty:
         return pd.DataFrame(
-            [{"strategy": s, "rounds": 0, "avg_main_hits": 0.0, "avg_euro_hits": 0.0} for s in strategies]
+            [
+                {
+                    "strategy": s,
+                    "rounds": 0,
+                    "suggestions_evaluated": 0,
+                    "avg_main_hits": 0.0,
+                    "avg_euro_hits": 0.0,
+                }
+                for s in strategies
+            ]
         )
 
     summary = (
         detail.groupby("strategy")
-        .agg(rounds=("strategy", "size"), avg_main_hits=("main_hits", "mean"), avg_euro_hits=("euro_hits", "mean"))
+        .agg(
+            rounds=("target_draw_date", "nunique"),
+            suggestions_evaluated=("strategy", "size"),
+            avg_main_hits=("main_hits", "mean"),
+            avg_euro_hits=("euro_hits", "mean"),
+        )
         .reset_index()
         .sort_values("avg_main_hits", ascending=False)
     )

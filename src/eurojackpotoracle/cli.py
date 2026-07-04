@@ -110,13 +110,20 @@ def backtest(
     )
 
     table = Table(title="Backtest Summary (Learning Only)")
-    table.add_column("Strategy")
-    table.add_column("Rounds", justify="right")
-    table.add_column("Avg Main Hits", justify="right")
-    table.add_column("Avg Euro Hits", justify="right")
+    table.add_column("strategy")
+    table.add_column("rounds", justify="right")
+    table.add_column("suggestions_evaluated", justify="right")
+    table.add_column("avg_main_hits", justify="right")
+    table.add_column("avg_euro_hits", justify="right")
 
     for row in result_df.itertuples(index=False):
-        table.add_row(row.strategy, str(row.rounds), f"{row.avg_main_hits:.3f}", f"{row.avg_euro_hits:.3f}")
+        table.add_row(
+            row.strategy,
+            str(row.rounds),
+            str(row.suggestions_evaluated),
+            f"{row.avg_main_hits:.3f}",
+            f"{row.avg_euro_hits:.3f}",
+        )
 
     console.print("Hinweis: Backtesting bei Lotterie belegt keine Vorhersagekraft.")
     console.print(table)
