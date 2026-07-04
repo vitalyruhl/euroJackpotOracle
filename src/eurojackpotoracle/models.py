@@ -67,6 +67,7 @@ class OracleSuggestion(BaseModel):
         "inverse_frequency_weighted",
         "recency_weighted",
         "hybrid_score",
+        "max_win_chance",
     ]
     main_numbers: list[int] = Field(min_length=5, max_length=5)
     euro_numbers: list[int] = Field(min_length=2, max_length=2)

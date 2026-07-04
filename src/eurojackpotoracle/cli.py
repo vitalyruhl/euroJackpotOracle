@@ -24,6 +24,7 @@ SingleTicketStrategyOption = Literal[
     "inverse_frequency_weighted",
     "recency_weighted",
     "hybrid_score",
+    "max_win_chance",
     "all",
 ]
 
@@ -62,6 +63,7 @@ def _strategy_display_name(strategy: SingleTicketStrategyOption | str) -> str:
     names = {
         "all": "Best of All Strategies",
         "hybrid_score": "Hybrid Score",
+        "max_win_chance": "Max-Win-Chance?!",
         "frequency_weighted": "Frequency Weighted",
         "inverse_frequency_weighted": "Inverse Frequency Weighted",
         "recency_weighted": "Recency Weighted",

@@ -16,6 +16,7 @@ OracleStrategyName = Literal[
     "inverse_frequency_weighted",
     "recency_weighted",
     "hybrid_score",
+    "max_win_chance",
 ]
 SingleTicketStrategyName = Literal[
     "uniform_random",
@@ -23,6 +24,7 @@ SingleTicketStrategyName = Literal[
     "inverse_frequency_weighted",
     "recency_weighted",
     "hybrid_score",
+    "max_win_chance",
     "all",
 ]
 
@@ -48,6 +50,7 @@ def _strategy_functions(engine: "OracleEngine") -> dict[OracleStrategyName, Call
         "inverse_frequency_weighted": engine.suggest_inverse_frequency_weighted,
         "recency_weighted": engine.suggest_recency_weighted,
         "hybrid_score": engine.suggest_hybrid_score,
+        "max_win_chance": engine.suggest_max_win_chance,
     }
 
 
@@ -111,6 +114,29 @@ class OracleEngine:
             f"sum_in_iqr={bool(sum_bonus)}, balanced_parity={bool(parity_bonus)}"
         )
         return score, explanation
+
+    def _max_win_penalties(self, mains: list[int], euros: list[int]) -> tuple[float, float, float]:
+        main_low_count = sum(number <= 31 for number in mains)
+        euro_low_count = sum(number <= 6 for number in euros)
+
+        main_max = float(self.main_freq.max()) if float(self.main_freq.max()) > 0 else 1.0
+        euro_max = float(self.euro_freq.max()) if float(self.euro_freq.max()) > 0 else 1.0
+        freq_main_norm = float(self.main_freq.loc[mains].mean()) / main_max
+        freq_euro_norm = float(self.euro_freq.loc[euros].mean()) / euro_max
+
+        popularity_penalty = 1.20 * freq_main_norm + 0.60 * freq_euro_norm + 0.50 * (main_low_count / 5.0)
+
+        sorted_mains = sorted(mains)
+        gaps = [sorted_mains[idx + 1] - sorted_mains[idx] for idx in range(len(sorted_mains) - 1)]
+        consecutive_pairs = sum(gap == 1 for gap in gaps)
+        repeated_gap_pattern = len(set(gaps)) <= 2
+        tail_counts = pd.Series([number % 10 for number in sorted_mains]).value_counts()
+        same_tail_penalty = max(int(tail_counts.max()) - 1, 0) if not tail_counts.empty else 0
+
+        pattern_penalty = 0.70 * consecutive_pairs + 0.80 * float(repeated_gap_pattern) + 0.20 * same_tail_penalty
+
+        birthday_penalty = 1.50 * (main_low_count / 5.0) + 0.30 * (euro_low_count / 2.0)
+        return popularity_penalty, pattern_penalty, birthday_penalty
 
     def suggest_uniform_random(self) -> OracleSuggestion:
         mains = _sample_unique(self.rng, self.main_population, 5)
@@ -184,6 +210,33 @@ class OracleEngine:
             score=best.score,
             explanation=f"Hybrid picks best candidate from weighted strategies; {best.explanation}",
         )
+
+    def suggest_max_win_chance(self) -> OracleSuggestion:
+        candidates: list[OracleSuggestion] = []
+        for _ in range(64):
+            mains = _sample_unique(self.rng, self.main_population, 5)
+            euros = _sample_unique(self.rng, self.euro_population, 2)
+
+            oracle_score, base_explanation = self._score_combo(mains, euros)
+            popularity_penalty, pattern_penalty, birthday_penalty = self._max_win_penalties(mains, euros)
+            final_score = oracle_score - popularity_penalty - pattern_penalty - birthday_penalty
+
+            candidates.append(
+                OracleSuggestion(
+                    strategy="max_win_chance",
+                    main_numbers=mains,
+                    euro_numbers=euros,
+                    score=final_score,
+                    explanation=(
+                        "FinalScore=OracleScore-PopularityPenalty-PatternPenalty-BirthdayPenalty; "
+                        f"oracle={oracle_score:.2f}, popularity={popularity_penalty:.2f}, "
+                        f"pattern={pattern_penalty:.2f}, birthday={birthday_penalty:.2f}; "
+                        f"{base_explanation}"
+                    ),
+                )
+            )
+
+        return max(candidates, key=lambda suggestion: suggestion.score)
 
 
 def generate_suggestions(draws_df: pd.DataFrame, count: int = 10, seed: int = config.DEFAULT_RANDOM_SEED) -> list[OracleSuggestion]:

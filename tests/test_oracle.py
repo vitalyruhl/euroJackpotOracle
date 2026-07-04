@@ -73,6 +73,7 @@ def test_generate_best_suggestion_hybrid_strategy_uses_only_hybrid(monkeypatch) 
         "inverse_frequency_weighted": 0,
         "recency_weighted": 0,
         "hybrid_score": 0,
+        "max_win_chance": 0,
     }
 
     def _factory(name: str, score: float):
@@ -93,6 +94,7 @@ def test_generate_best_suggestion_hybrid_strategy_uses_only_hybrid(monkeypatch) 
     monkeypatch.setattr(OracleEngine, "suggest_inverse_frequency_weighted", _factory("inverse_frequency_weighted", 3.0))
     monkeypatch.setattr(OracleEngine, "suggest_recency_weighted", _factory("recency_weighted", 4.0))
     monkeypatch.setattr(OracleEngine, "suggest_hybrid_score", _factory("hybrid_score", 5.0))
+    monkeypatch.setattr(OracleEngine, "suggest_max_win_chance", _factory("max_win_chance", 6.0))
 
     best = generate_best_suggestion(_draws_df(), strategy="hybrid_score", candidates=7, seed=99)
 
@@ -102,6 +104,7 @@ def test_generate_best_suggestion_hybrid_strategy_uses_only_hybrid(monkeypatch) 
     assert calls["frequency_weighted"] == 0
     assert calls["inverse_frequency_weighted"] == 0
     assert calls["recency_weighted"] == 0
+    assert calls["max_win_chance"] == 0
 
 
 def test_generate_best_suggestion_all_strategy_picks_global_max(monkeypatch) -> None:
@@ -109,8 +112,9 @@ def test_generate_best_suggestion_all_strategy_picks_global_max(monkeypatch) -> 
         "uniform_random": 1.0,
         "frequency_weighted": 2.0,
         "inverse_frequency_weighted": 3.0,
-        "recency_weighted": 9.0,
+        "recency_weighted": 4.0,
         "hybrid_score": 4.0,
+        "max_win_chance": 9.0,
     }
     calls = {name: 0 for name in scores}
 
@@ -132,12 +136,59 @@ def test_generate_best_suggestion_all_strategy_picks_global_max(monkeypatch) -> 
     monkeypatch.setattr(OracleEngine, "suggest_inverse_frequency_weighted", _factory("inverse_frequency_weighted"))
     monkeypatch.setattr(OracleEngine, "suggest_recency_weighted", _factory("recency_weighted"))
     monkeypatch.setattr(OracleEngine, "suggest_hybrid_score", _factory("hybrid_score"))
+    monkeypatch.setattr(OracleEngine, "suggest_max_win_chance", _factory("max_win_chance"))
 
     best = generate_best_suggestion(_draws_df(), strategy="all", candidates=15, seed=99)
 
-    assert best.strategy == "recency_weighted"
+    assert best.strategy == "max_win_chance"
     assert best.score == 9.0
-    assert all(calls[name] == 3 for name in calls)
+    assert calls["uniform_random"] == 3
+    assert calls["frequency_weighted"] == 3
+    assert calls["inverse_frequency_weighted"] == 3
+    assert calls["recency_weighted"] == 2
+    assert calls["hybrid_score"] == 2
+    assert calls["max_win_chance"] == 2
+
+
+def test_generate_best_suggestion_max_win_chance_strategy_uses_only_new_mode(monkeypatch) -> None:
+    calls = {
+        "uniform_random": 0,
+        "frequency_weighted": 0,
+        "inverse_frequency_weighted": 0,
+        "recency_weighted": 0,
+        "hybrid_score": 0,
+        "max_win_chance": 0,
+    }
+
+    def _factory(name: str, score: float):
+        def _fn(_self) -> OracleSuggestion:
+            calls[name] += 1
+            return OracleSuggestion(
+                strategy=name,
+                main_numbers=[1, 2, 3, 4, 5],
+                euro_numbers=[1, 2],
+                score=score,
+                explanation="test",
+            )
+
+        return _fn
+
+    monkeypatch.setattr(OracleEngine, "suggest_uniform_random", _factory("uniform_random", 1.0))
+    monkeypatch.setattr(OracleEngine, "suggest_frequency_weighted", _factory("frequency_weighted", 2.0))
+    monkeypatch.setattr(OracleEngine, "suggest_inverse_frequency_weighted", _factory("inverse_frequency_weighted", 3.0))
+    monkeypatch.setattr(OracleEngine, "suggest_recency_weighted", _factory("recency_weighted", 4.0))
+    monkeypatch.setattr(OracleEngine, "suggest_hybrid_score", _factory("hybrid_score", 5.0))
+    monkeypatch.setattr(OracleEngine, "suggest_max_win_chance", _factory("max_win_chance", 6.0))
+
+    best = generate_best_suggestion(_draws_df(), strategy="max_win_chance", candidates=9, seed=99)
+
+    assert best.strategy == "max_win_chance"
+    assert calls["max_win_chance"] == 9
+    assert calls["uniform_random"] == 0
+    assert calls["frequency_weighted"] == 0
+    assert calls["inverse_frequency_weighted"] == 0
+    assert calls["recency_weighted"] == 0
+    assert calls["hybrid_score"] == 0
 
 
 def test_generate_best_suggestion_seed_reproducible() -> None:
@@ -207,3 +258,26 @@ def test_suggest_one_ticket_output_format(monkeypatch) -> None:
 
     assert re.search(r"\b\d{2} \| \d{2} \| \d{2} \| \d{2} \| \d{2}\b", output)
     assert re.search(r"\b\d{2} \| \d{2}\b", output)
+
+
+def test_suggest_one_ticket_output_max_win_chance_label(monkeypatch) -> None:
+    runner = CliRunner()
+    monkeypatch.setattr("eurojackpotoracle.cli.load_draws_csv", lambda: _draws_df())
+
+    result = runner.invoke(
+        app,
+        [
+            "suggest-one",
+            "--strategy",
+            "max_win_chance",
+            "--candidates",
+            "120",
+            "--seed",
+            "123",
+            "--ticket",
+        ],
+    )
+
+    assert result.exit_code == 0
+    output = result.stdout
+    assert "by strategy Max-Win-Chance?!" in output
