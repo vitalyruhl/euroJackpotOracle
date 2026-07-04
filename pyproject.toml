@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eurojackpotoracle"
+version = "0.1.0"
+description = "Lernprojekt fuer Eurojackpot-Datenanalyse, Statistik und heuristische Tippvorschlaege"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+  {name = "EuroJackpotOracle Learner"}
+]
+dependencies = [
+  "pandas>=2.0",
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "pydantic>=2.0",
+  "typer>=0.12",
+  "rich>=13.0",
+  "requests>=2.31",
+  "beautifulsoup4>=4.12",
+  "python-dateutil>=2.8",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.4",
+]
+
+[project.scripts]
+eurojackpotoracle = "eurojackpotoracle.cli:app"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-q"
+testpaths = ["tests"]
