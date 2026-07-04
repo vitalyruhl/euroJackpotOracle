@@ -9,6 +9,32 @@ from eurojackpotoracle.data_sources import SourceMeta
 from eurojackpotoracle.models import DrawRecord
 
 
+MONTH_NAMES = {
+    1: "January",
+    2: "February",
+    3: "March",
+    4: "April",
+    5: "May",
+    6: "June",
+    7: "July",
+    8: "August",
+    9: "September",
+    10: "October",
+    11: "November",
+    12: "December",
+}
+
+WEEKDAY_NAMES = {
+    0: "Monday",
+    1: "Tuesday",
+    2: "Wednesday",
+    3: "Thursday",
+    4: "Friday",
+    5: "Saturday",
+    6: "Sunday",
+}
+
+
 def _row_to_draw_record(row: pd.Series) -> DrawRecord:
     main_numbers = [int(row[f"main_{i}"]) for i in range(1, 6)]
     euro_numbers = [int(row[f"euro_{i}"]) for i in range(1, 3)]
@@ -41,15 +67,16 @@ def _row_to_draw_record(row: pd.Series) -> DrawRecord:
 
 def _derive_date_fields(draw_date: date) -> dict[str, int | str]:
     iso = draw_date.isocalendar()
+    weekday_num = draw_date.weekday()
     return {
         "year": draw_date.year,
         "quarter": (draw_date.month - 1) // 3 + 1,
         "month": draw_date.month,
-        "month_name": draw_date.strftime("%B"),
+        "month_name": MONTH_NAMES[draw_date.month],
         "iso_year": iso.year,
         "iso_week": iso.week,
-        "day_of_week": draw_date.strftime("%A"),
-        "weekday_num": draw_date.weekday(),
+        "day_of_week": WEEKDAY_NAMES[weekday_num],
+        "weekday_num": weekday_num,
     }
 
 

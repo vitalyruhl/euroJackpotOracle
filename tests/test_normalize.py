@@ -37,6 +37,31 @@ def test_normalize_sorts_numbers() -> None:
     assert normalized.loc[0, "euro_2"] == 10
 
 
+def test_normalize_date_fields_are_locale_neutral() -> None:
+    raw = pd.DataFrame(
+        [
+            {
+                "draw_date": "2024-01-05",
+                "main_1": 1,
+                "main_2": 2,
+                "main_3": 3,
+                "main_4": 4,
+                "main_5": 5,
+                "euro_1": 1,
+                "euro_2": 2,
+            }
+        ]
+    )
+
+    normalized = normalize_draws(raw, _meta())
+
+    assert normalized.loc[0, "year"] == 2024
+    assert normalized.loc[0, "month"] == 1
+    assert normalized.loc[0, "month_name"] == "January"
+    assert normalized.loc[0, "day_of_week"] == "Friday"
+    assert normalized.loc[0, "weekday_num"] == 4
+
+
 def test_normalize_rejects_duplicate_draw_date() -> None:
     raw = pd.DataFrame(
         [

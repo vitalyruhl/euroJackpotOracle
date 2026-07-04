@@ -44,6 +44,8 @@ Spalten:
 - draw_id eindeutig
 - draw_date eindeutig (Ausnahmen explizit dokumentieren)
 - draw_order-Felder nur befuellen, wenn bekannt
+- month_name und day_of_week sind bewusst englisch und locale-neutral (stabile Mappings)
+- weekday_num folgt Python-Konvention: Monday=0 bis Sunday=6
 
 ## Long-Format: data/processed/draw_numbers_long.csv
 
