@@ -60,7 +60,24 @@ Lege eine Datei ab, z. B. unter `data/raw/` oder `data/samples/`, und starte:
 python -m eurojackpotoracle ingest --source csv --file data\raw\meine_ziehungen.csv
 ```
 
+Optional (wenn `openpyxl` installiert ist):
+
+```powershell
+python -m eurojackpotoracle ingest --source excel --file data\raw\meine_ziehungen.xlsx
+```
+
 Das Zielschema ist in `docs/data-schema.md` dokumentiert.
+
+Hinweise:
+
+- Historische Dateien bitte manuell aus offiziellen/serioesen Archiven herunterladen und in `data/raw/` ablegen.
+- Unterschiedliche Fremdformate werden tolerant gemappt, aber es gibt keine Garantie, dass jedes Layout automatisch passt.
+- Nach erfolgreichem Import:
+
+```powershell
+python -m eurojackpotoracle stats
+python -m eurojackpotoracle backtest
+```
 
 Wenn keine verlaessliche, automatisiert abrufbare, rechtlich saubere Live-Quelle konfiguriert ist, bleibt der Import absichtlich bei Mock/CSV.
 Das Modul `data_sources.py` ist fuer spaetere, nachvollziehbare Quellen vorbereitet (z. B. offizielle Lotto-Seiten mit robustem Parser und Source-Logging).

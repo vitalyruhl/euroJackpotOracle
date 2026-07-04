@@ -44,22 +44,37 @@ def _render_suggestions(suggestions: list) -> None:
 def mock() -> None:
     """Run end-to-end demo ingestion from mock sample data."""
     ensure_project_dirs()
-    draws_df, long_df = ingest("mock")
+    draws_df, long_df, report = ingest("mock")
     console.print(f"Mock ingest complete: {len(draws_df)} draws, {len(long_df)} long rows")
+    console.print(
+        f"Import report: rows_read={report['rows_read']}, valid_draws={report['valid_draws']}, "
+        f"discarded_rows={report['discarded_rows']}"
+    )
     console.print(f"Written: {config.DRAWS_CSV_PATH}")
     console.print(f"Written: {config.DRAW_NUMBERS_LONG_PATH}")
 
 
 @app.command("ingest")
 def ingest_cmd(
-    source: str = typer.Option("mock", "--source", help="Source type: mock or csv"),
+    source: str = typer.Option("mock", "--source", help="Source type: mock, csv or excel"),
     file: Path | None = typer.Option(None, "--file", help="Path for CSV source"),
 ) -> None:
     """Ingest draw data from selected source."""
     ensure_project_dirs()
-    draws_df, long_df = ingest(source=source, file_path=file)
+    try:
+        draws_df, long_df, report = ingest(source=source, file_path=file)
+    except (FileNotFoundError, ValueError, ImportError) as exc:
+        console.print(f"[red]Ingest failed:[/red] {exc}")
+        raise typer.Exit(code=1)
+
     console.print(f"Ingest complete from source='{source}': {len(draws_df)} draws")
     console.print(f"Long table rows: {len(long_df)}")
+    console.print(
+        f"Import report: rows_read={report['rows_read']}, valid_draws={report['valid_draws']}, "
+        f"discarded_rows={report['discarded_rows']}"
+    )
+    if report.get("errors_report"):
+        console.print(f"Import errors report: {report['errors_report']}")
 
 
 @app.command()

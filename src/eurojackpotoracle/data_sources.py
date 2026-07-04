@@ -56,10 +56,38 @@ class CsvFileDataSource(DataSource):
     def fetch(self) -> tuple[pd.DataFrame, SourceMeta]:
         if not self.file_path.exists():
             raise FileNotFoundError(f"CSV file not found: {self.file_path}")
-        df = pd.read_csv(self.file_path)
+        # sep=None with python engine auto-detects comma/semicolon/tab-like delimiters.
+        df = pd.read_csv(self.file_path, dtype=str, sep=None, engine="python")
         meta = SourceMeta(
             source_name=self.source_name,
             source_url="local://csv",
+            source_file=str(self.file_path),
+            source_checksum=compute_file_checksum(self.file_path),
+            scraped_at_utc=utc_now_iso(),
+        )
+        return df, meta
+
+
+class ExcelFileDataSource(DataSource):
+    source_name = "excel"
+
+    def __init__(self, file_path: Path) -> None:
+        self.file_path = file_path
+
+    def fetch(self) -> tuple[pd.DataFrame, SourceMeta]:
+        if not self.file_path.exists():
+            raise FileNotFoundError(f"Excel file not found: {self.file_path}")
+        try:
+            df = pd.read_excel(self.file_path, dtype=str)
+        except ImportError as exc:
+            raise ImportError(
+                "Excel import requires optional dependency 'openpyxl'. "
+                "Install with: pip install openpyxl"
+            ) from exc
+
+        meta = SourceMeta(
+            source_name=self.source_name,
+            source_url="local://excel",
             source_file=str(self.file_path),
             source_checksum=compute_file_checksum(self.file_path),
             scraped_at_utc=utc_now_iso(),
