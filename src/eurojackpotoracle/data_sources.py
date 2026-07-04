@@ -32,11 +32,63 @@ class CsvFileDataSource(DataSource):
     def __init__(self, file_path: Path) -> None:
         self.file_path = file_path
 
+    def _looks_like_westlotto_export(self, header_line: str) -> bool:
+        normalized = header_line.strip().lower().replace(" ", "")
+        return "datum" in normalized and "5aus50" in normalized and "ez" in normalized
+
+    def _read_westlotto_export(self, encoding: str) -> pd.DataFrame:
+        rows: list[dict[str, str]] = []
+        with self.file_path.open("r", encoding=encoding, errors="strict") as handle:
+            # Skip header line.
+            _ = handle.readline()
+            for line in handle:
+                parts = [part.strip() for part in line.strip().split(";")]
+                if len(parts) < 8:
+                    continue
+                if not parts[0]:
+                    continue
+
+                rows.append(
+                    {
+                        "draw_date": parts[0],
+                        "main_1": parts[1],
+                        "main_2": parts[2],
+                        "main_3": parts[3],
+                        "main_4": parts[4],
+                        "main_5": parts[5],
+                        "euro_1": parts[6],
+                        "euro_2": parts[7],
+                    }
+                )
+
+        return pd.DataFrame(rows)
+
     def fetch(self) -> tuple[pd.DataFrame, SourceMeta]:
         if not self.file_path.exists():
             raise FileNotFoundError(f"CSV file not found: {self.file_path}")
         # sep=None with python engine auto-detects comma/semicolon/tab-like delimiters.
-        df = pd.read_csv(self.file_path, dtype=str, sep=None, engine="python")
+        # Some lottery exports are cp1252/latin-1 encoded, so fallback is needed.
+        read_error: Exception | None = None
+        df: pd.DataFrame | None = None
+        for encoding in ["utf-8", "cp1252", "latin-1"]:
+            try:
+                with self.file_path.open("r", encoding=encoding, errors="strict") as handle:
+                    header_line = handle.readline()
+
+                if self._looks_like_westlotto_export(header_line):
+                    df = self._read_westlotto_export(encoding=encoding)
+                else:
+                    df = pd.read_csv(self.file_path, dtype=str, sep=None, engine="python", encoding=encoding)
+                break
+            except UnicodeDecodeError as exc:
+                read_error = exc
+
+        if df is None:
+            raise ValueError(
+                "Could not decode CSV file with utf-8, cp1252, or latin-1. "
+                f"Last error: {read_error}"
+            )
+
         meta = SourceMeta(
             source_name=self.source_name,
             source_url="local://csv",

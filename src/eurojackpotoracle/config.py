@@ -11,7 +11,7 @@ REPORTS_DIR = ROOT_DIR / "reports"
 
 DRAWS_CSV_PATH = PROCESSED_DIR / "eurojackpot_draws.csv"
 DRAW_NUMBERS_LONG_PATH = PROCESSED_DIR / "draw_numbers_long.csv"
-DEFAULT_REAL_DRAWS_CSV_PATH = RAW_DIR / "westlotto_eurojackpot_2022_current_import_ready.csv"
+DEFAULT_REAL_DRAWS_CSV_PATH = RAW_DIR / "eurojackpot_combined.csv"
 
 EXPECTED_DRAW_COLUMNS = [
     "draw_id",

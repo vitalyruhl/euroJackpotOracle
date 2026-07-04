@@ -22,9 +22,10 @@ Thumbs.db
 
 # Data and reports artifacts
 reports/*.csv
+reports/logs/*.log
 data/raw/*
 !data/raw/.gitkeep
-!data/raw/westlotto_eurojackpot_2022_current_import_ready.csv
+!data/raw/eurojackpot_combined.csv
 data/processed/*
 !data/processed/.gitkeep
 !data/processed/eurojackpot_draws.csv

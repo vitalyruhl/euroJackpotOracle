@@ -46,6 +46,6 @@ def load_draws_csv(file_path: Path | None = None) -> pd.DataFrame:
         raise FileNotFoundError(
             "Draw file not found: "
             f"{target}. Run 'python -m eurojackpotoracle ingest --source csv --file "
-            "data/raw/westlotto_eurojackpot_2022_current_import_ready.csv' first."
+            "data/raw/eurojackpot_combined.csv' first."
         )
     return pd.read_csv(target)

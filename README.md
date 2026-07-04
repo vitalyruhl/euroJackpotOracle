@@ -33,7 +33,7 @@ pip install -e .
 ## Quick Start
 
 ```powershell
-python -m eurojackpotoracle ingest --source csv --file data\raw\westlotto_eurojackpot_2022_current_import_ready.csv
+python -m eurojackpotoracle ingest --source csv --file data\raw\eurojackpot_combined.csv
 python -m eurojackpotoracle stats
 python -m eurojackpotoracle suggest --count 10
 python -m eurojackpotoracle backtest
@@ -42,7 +42,7 @@ python -m eurojackpotoracle backtest
 Or run directly via CLI:
 
 ```powershell
-python -m eurojackpotoracle ingest --source csv --file data\raw\westlotto_eurojackpot_2022_current_import_ready.csv
+python -m eurojackpotoracle ingest --source csv --file data\raw\eurojackpot_combined.csv
 python -m eurojackpotoracle stats
 python -m eurojackpotoracle suggest --count 10
 python -m eurojackpotoracle backtest
@@ -84,6 +84,51 @@ python -m eurojackpotoracle backtest
 
 If no reliable, automatically retrievable, legally clean live source is configured, import intentionally stays in CSV/Excel mode.
 The `data_sources.py` module is prepared for future, traceable sources (for example official lottery pages with robust parsers and source logging).
+
+### Update From Web (Manual Trigger)
+
+You can run a manual web update via script (no scheduler required):
+
+```powershell
+tools\update_from_web.bat
+```
+
+Dedicated WestLotto launchers:
+
+```powershell
+tools\update_westlotto_csv.bat
+tools\update_westlotto_zip.bat
+```
+
+By default, the updater uses this WestLotto CSV endpoint:
+
+```text
+https://www.westlotto.de/wlinfo/WL_InfoService?gruppe=ErgebnisDownload&client=wldl&jahr_von=2022&jahr_bis=2035&spielart=EJ&format=csv&weiter=weiter
+```
+
+You can override the URL once for the current shell session:
+
+```powershell
+$env:EJO_SOURCE_URL = "https://www.westlotto.de/westlotto-medien/zahlen-fakten/gewinnzahlendownload/eurojackpot.zip"
+tools\update_from_web.bat
+```
+
+Or pass a custom URL directly:
+
+```powershell
+tools\update_from_web.bat "https://www.westlotto.de/westlotto-medien/zahlen-fakten/gewinnzahlendownload/eurojackpot.zip"
+```
+
+What the script does:
+
+- always downloads current results
+- only downloads old historical data if the combined dataset has no <=2021 draws yet
+- merges sources into `data/raw/eurojackpot_combined.csv`
+- runs `ingest` from the combined CSV
+- runs `stats` (unless you use `-SkipStats` with the `.ps1` directly)
+- removes temporary ZIP/extract files after processing
+- keeps only the combined raw dataset and processed database CSV outputs
+- writes logs to `reports/logs/update_from_web.log`
 
 ## Commands
 
