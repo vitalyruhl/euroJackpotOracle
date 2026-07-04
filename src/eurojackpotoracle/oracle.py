@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Callable, Literal
 
 import numpy as np
 import pandas as pd
@@ -8,6 +9,22 @@ import pandas as pd
 from eurojackpotoracle import config
 from eurojackpotoracle.models import OracleSuggestion
 from eurojackpotoracle.stats import compute_all_statistics
+
+OracleStrategyName = Literal[
+    "uniform_random",
+    "frequency_weighted",
+    "inverse_frequency_weighted",
+    "recency_weighted",
+    "hybrid_score",
+]
+SingleTicketStrategyName = Literal[
+    "uniform_random",
+    "frequency_weighted",
+    "inverse_frequency_weighted",
+    "recency_weighted",
+    "hybrid_score",
+    "all",
+]
 
 
 def _normalize_weights(weights: np.ndarray) -> np.ndarray:
@@ -22,6 +39,16 @@ def _sample_unique(rng: np.random.Generator, population: np.ndarray, k: int, wei
         probs = _normalize_weights(weights)
         chosen = rng.choice(population, size=k, replace=False, p=probs)
     return sorted(int(x) for x in chosen)
+
+
+def _strategy_functions(engine: "OracleEngine") -> dict[OracleStrategyName, Callable[[], OracleSuggestion]]:
+    return {
+        "uniform_random": engine.suggest_uniform_random,
+        "frequency_weighted": engine.suggest_frequency_weighted,
+        "inverse_frequency_weighted": engine.suggest_inverse_frequency_weighted,
+        "recency_weighted": engine.suggest_recency_weighted,
+        "hybrid_score": engine.suggest_hybrid_score,
+    }
 
 
 @dataclass
@@ -161,16 +188,31 @@ class OracleEngine:
 
 def generate_suggestions(draws_df: pd.DataFrame, count: int = 10, seed: int = config.DEFAULT_RANDOM_SEED) -> list[OracleSuggestion]:
     engine = OracleEngine(draws_df=draws_df, seed=seed)
-    strategies = [
-        engine.suggest_uniform_random,
-        engine.suggest_frequency_weighted,
-        engine.suggest_inverse_frequency_weighted,
-        engine.suggest_recency_weighted,
-        engine.suggest_hybrid_score,
-    ]
+    strategies = list(_strategy_functions(engine).values())
 
     suggestions: list[OracleSuggestion] = []
     for idx in range(count):
         strategy_fn = strategies[idx % len(strategies)]
         suggestions.append(strategy_fn())
     return suggestions
+
+
+def generate_best_suggestion(
+    draws_df: pd.DataFrame,
+    strategy: SingleTicketStrategyName = "hybrid_score",
+    candidates: int = 1000,
+    seed: int = config.DEFAULT_RANDOM_SEED,
+) -> OracleSuggestion:
+    if candidates < 1:
+        raise ValueError("candidates must be >= 1")
+
+    engine = OracleEngine(draws_df=draws_df, seed=seed)
+    strategy_functions = _strategy_functions(engine)
+
+    if strategy == "all":
+        all_functions = list(strategy_functions.values())
+        generated = [all_functions[idx % len(all_functions)]() for idx in range(candidates)]
+    else:
+        generated = [strategy_functions[strategy]() for _ in range(candidates)]
+
+    return max(generated, key=lambda suggestion: suggestion.score)

@@ -94,8 +94,26 @@ Das Modul `data_sources.py` ist fuer spaetere, nachvollziehbare Quellen vorberei
   - berechnet Kennzahlen und erzeugt CSV-Reports
 - `python -m eurojackpotoracle suggest --count 10`
   - erzeugt 10 gueltige Tippvorschlaege (mehrere Strategien, Rich-Tabellen)
+- `python -m eurojackpotoracle suggest-one --strategy hybrid_score --candidates 1000`
+  - erzeugt genau einen Tipp mit dem hoechsten Score aus vielen Kandidaten
 - `python -m eurojackpotoracle backtest`
   - einfacher Walk-Forward-Vergleich gegen historische Ziehungen
+
+## Einzelnen Tipp erzeugen
+
+Fuer schnelles Abtippen stehen Batch-Dateien pro Strategie bereit. Jede Datei erzeugt intern viele Kandidaten und gibt nur den besten Einzeltipp aus.
+
+Beispiele:
+
+```powershell
+tools\oracle_best_hybrid.bat
+tools\oracle_best_all.bat
+```
+
+Hinweis:
+
+- Der ausgegebene Tipp ist ein heuristischer/statistischer Testvorschlag und keine Gewinnvorhersage.
+- Fuer sinnvollere Heuristik sollte vorher eine echte historische Datenbasis importiert sein.
 
 ## Reports
 

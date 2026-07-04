@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
 import typer
 from rich.console import Console
@@ -9,13 +10,22 @@ from rich.table import Table
 from eurojackpotoracle import config
 from eurojackpotoracle.backtest import walk_forward_backtest
 from eurojackpotoracle.ingest import ingest
-from eurojackpotoracle.oracle import generate_suggestions
+from eurojackpotoracle.oracle import generate_best_suggestion, generate_suggestions
 from eurojackpotoracle.reporting import write_oracle_suggestions_report, write_stats_reports
 from eurojackpotoracle.stats import compute_all_statistics
 from eurojackpotoracle.utils import ensure_project_dirs, load_draws_csv
 
 app = typer.Typer(help="EuroJackpotOracle CLI")
 console = Console()
+
+SingleTicketStrategyOption = Literal[
+    "uniform_random",
+    "frequency_weighted",
+    "inverse_frequency_weighted",
+    "recency_weighted",
+    "hybrid_score",
+    "all",
+]
 
 
 def _render_suggestions(suggestions: list) -> None:
@@ -37,6 +47,26 @@ def _render_suggestions(suggestions: list) -> None:
             suggestion.explanation,
         )
 
+    console.print(table)
+
+
+def _format_numbers_for_ticket(numbers: list[int]) -> str:
+    return " ".join(f"{number:02d}" for number in numbers)
+
+
+def _render_best_suggestion(suggestion, draws_df, strategy_label: str) -> None:
+    draw_min = str(draws_df["draw_date"].min())
+    draw_max = str(draws_df["draw_date"].max())
+
+    table = Table(title="Best EuroJackpot Test Ticket")
+    table.add_column("Metric")
+    table.add_column("Value")
+    table.add_row("Strategy", strategy_label)
+    table.add_row("Score", f"{suggestion.score:.2f}")
+    table.add_row("Main", _format_numbers_for_ticket(suggestion.main_numbers))
+    table.add_row("Euro", _format_numbers_for_ticket(suggestion.euro_numbers))
+    table.add_row("Data", f"{len(draws_df)} draws, {draw_min} to {draw_max}")
+    table.add_row("Note", "Heuristic test suggestion only. No prediction guarantee.")
     console.print(table)
 
 
@@ -107,6 +137,29 @@ def suggest(count: int = typer.Option(10, "--count", min=1), seed: int = typer.O
     draws_df = load_draws_csv()
     suggestions = generate_suggestions(draws_df, count=count, seed=seed)
     _render_suggestions(suggestions)
+
+
+@app.command("suggest-one")
+def suggest_one(
+    strategy: SingleTicketStrategyOption = typer.Option("hybrid_score", "--strategy"),
+    candidates: int = typer.Option(1000, "--candidates", min=1),
+    seed: int = typer.Option(config.DEFAULT_RANDOM_SEED, "--seed"),
+    plain: bool = typer.Option(False, "--plain", help="Print compact single-line output."),
+) -> None:
+    """Generate one best-scoring heuristic ticket from many candidates."""
+    draws_df = load_draws_csv()
+    best = generate_best_suggestion(draws_df, strategy=strategy, candidates=candidates, seed=seed)
+
+    if plain:
+        console.print(
+            f"MAIN: {_format_numbers_for_ticket(best.main_numbers)}  "
+            f"EURO: {_format_numbers_for_ticket(best.euro_numbers)}  "
+            f"SCORE: {best.score:.2f}  "
+            f"STRATEGY: {best.strategy}"
+        )
+        return
+
+    _render_best_suggestion(best, draws_df, strategy_label=strategy)
 
 
 @app.command()
